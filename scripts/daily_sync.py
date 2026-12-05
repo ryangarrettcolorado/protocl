@@ -135,7 +135,10 @@ def sync_healthkit() -> int:
         log.info("healthkit_json skipped unmapped metrics: %s",
                  ", ".join(report.skipped_metrics))
 
-    if report.rows_added > 0:
+    if report.errors and report.files_processed == 0:
+        state = "error"
+        detail = "Sync failed: " + "; ".join(str(e) for e in report.errors)
+    elif report.rows_added > 0:
         state = "connected_with_data"
         detail = (
             f"Synced {report.files_processed} file"

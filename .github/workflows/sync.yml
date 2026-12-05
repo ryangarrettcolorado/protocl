@@ -41,6 +41,28 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Check Google key format
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+        # Shape check only — never prints the key itself.
+        run: |
+          python3 - <<'PY'
+          import json, os
+          raw = os.environ.get("GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON", "")
+          s = raw.strip()
+          print(f"Google key length: {len(raw)}")
+          print("Starts with '{': " + ("yes" if s.startswith("{") else "NO"))
+          print("Ends with '}': " + ("yes" if s.endswith("}") else "NO"))
+          try:
+              d = json.loads(s)
+              print("Valid JSON: yes")
+              print("type=service_account: " + ("yes" if d.get("type") == "service_account" else "NO"))
+              print("has client_email + private_key: " + ("yes" if d.get("client_email") and d.get("private_key") else "NO"))
+          except Exception as e:
+              print(f"Valid JSON: NO ({type(e).__name__} at char {getattr(e, 'pos', '?')})")
+          PY
+
       - name: Check out private data repo into protocl/data/ryan
         if: steps.gate.outputs.enabled == 'true'
         uses: actions/checkout@v5
