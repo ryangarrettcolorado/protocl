@@ -32,7 +32,8 @@ if df.empty:
                                  "due_date", "related_metrics", "status",
                                  "source", "created_date"])
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 df["due_date"] = pd.to_datetime(df["due_date"], errors="coerce")
 df["days_to_due"] = (df["due_date"] - TODAY).dt.days
 

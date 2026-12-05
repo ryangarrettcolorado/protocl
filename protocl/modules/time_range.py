@@ -17,7 +17,12 @@ from modules.preferences import load_preferences, save_preferences
 
 
 # Anchor "today" matches the demo timestamp used elsewhere in the codebase.
-TODAY = pd.Timestamp("2026-05-25")
+APP_TZ = "America/Denver"
+
+
+def today() -> pd.Timestamp:
+    """Today's date (midnight, tz-naive) in the app's timezone."""
+    return pd.Timestamp.now(tz=APP_TZ).normalize().tz_localize(None)
 
 PRESETS: list[tuple[str, str]] = [
     ("7d",   "Last 7 days"),
@@ -46,7 +51,7 @@ def _save_state(page_id: str, state: dict[str, Any]) -> None:
 def resolve_range(preset: str, custom_start: date | None = None,
                   custom_end: date | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
     """Translate a preset id (and optional custom dates) to a (start, end) pair."""
-    end = TODAY
+    end = today()
     if preset == "custom" and custom_start and custom_end:
         return pd.Timestamp(custom_start), pd.Timestamp(custom_end)
     if preset == "all":
@@ -97,7 +102,7 @@ def render_time_range_selector(
 
     if chosen == "custom":
         with col_b:
-            today_d = TODAY.date()
+            today_d = today().date()
             cs = custom_start or (today_d - timedelta(days=90))
             ce = custom_end or today_d
             dr = st.date_input("Custom range", value=(cs, ce),

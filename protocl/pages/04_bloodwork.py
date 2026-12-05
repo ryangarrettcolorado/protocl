@@ -109,7 +109,8 @@ if _bw_state == "stub":
 # Sticky filter bar
 # ────────────────────────────────────────────────────────────────────────────
 
-today = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+today = _today()
 min_date = bw["date"].min().date() if not bw.empty else (today - pd.Timedelta(days=365)).date()
 max_date = bw["date"].max().date() if not bw.empty else today.date()
 

@@ -37,7 +37,8 @@ if df.empty:
 df = df.sort_values("date").reset_index(drop=True)
 df["week"] = df["date"].dt.to_period("W").dt.start_time
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 # Page time range — filters every chart and table below. 7D / 28D KPI cards
 # remain anchored to absolute windows because those are part of the headline

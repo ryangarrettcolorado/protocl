@@ -32,7 +32,8 @@ if protocol.empty:
     st.warning("No protocol items yet. Add one below.")
     st.stop()
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 # Split active vs historical
 active = protocol[protocol["end_date"].isna()].copy()

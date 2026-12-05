@@ -63,7 +63,8 @@ action_items = data.action_items.copy()
 # ────────────────────────────────────────────────────────────────────────────
 # Rule-based recommendation engine
 # ────────────────────────────────────────────────────────────────────────────
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 recs = []  # each: {priority, category, title, why, evidence, action}
 
 # 1. Bloodwork-driven

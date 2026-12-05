@@ -53,7 +53,8 @@ if df.empty:
 
 df = df.sort_values("date").reset_index(drop=True)
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 # Page-level time range — applied to the raw daily table and the activity / sleep
 # charts. The "RHR + HRV — 90 Day Trend" chart explicitly keeps its 90d window

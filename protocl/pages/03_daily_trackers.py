@@ -27,7 +27,8 @@ with col_refresh:
 data = load_data()
 df = data.daily_log.copy()
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 if not df.empty:
     df = df.sort_values("date").reset_index(drop=True)

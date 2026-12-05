@@ -48,7 +48,7 @@ from modules.reference_ranges import load_reference
 
 
 # Demo / dev "today" — matches v1 convention used elsewhere in the codebase.
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ def _birth_date(prefs: dict | None = None) -> pd.Timestamp:
 def _days_ago(ts: pd.Timestamp | None) -> int | None:
     if ts is None or pd.isna(ts):
         return None
-    return int((TODAY - pd.Timestamp(ts)).days)
+    return int((_today() - pd.Timestamp(ts)).days)
 
 
 def _human_days_ago(days: int | None) -> str:
@@ -119,9 +119,9 @@ def _next_visit() -> dict | None:
 
 def _bioage_tile(data: HealthData, birth_date: pd.Timestamp) -> tuple[str, str, str, bool | None]:
     """Return (label, value, delta, positive)."""
-    chrono = (TODAY - birth_date).days / 365.25
+    chrono = (_today() - birth_date).days / 365.25
     res = latest_phenoage(data.bloodwork, birth_date) if not data.bloodwork.empty else None
-    if res is None or res.pheno_age is None:
+    if res is None or res.pheno_age is None or pd.isna(res.pheno_age):
         return ("Biological Age", "—", f"chrono {chrono:.1f}y", None)
     delta = res.pheno_age - chrono
     positive = delta < 0  # younger biological age is "good"
@@ -192,7 +192,13 @@ def _bf_tile(data: HealthData) -> tuple[str, str, str, bool | None]:
     ib = data.inbody
     if ib.empty:
         return ("Body Fat %", "—", "no DEXA", None)
-    ib = ib.sort_values("date")
+    # Weight-only rows (scale, Oura, Apple Health) have no body-fat reading;
+    # use the scans that do.
+    if "body_fat_pct" not in ib.columns:
+        return ("Body Fat %", "—", "no scan", None)
+    ib = ib.sort_values("date").dropna(subset=["body_fat_pct"])
+    if ib.empty:
+        return ("Body Fat %", "—", "no scan", None)
     bf = float(ib["body_fat_pct"].iloc[-1])
     if len(ib) >= 2:
         prev = float(ib["body_fat_pct"].iloc[-2])
@@ -255,8 +261,8 @@ def _tir_tile(data: HealthData) -> tuple[str, str, str, bool | None]:
     if cgm.empty:
         return ("Glucose TIR (14d)", "—", "no CGM", None)
     cgm = cgm.sort_values("datetime")
-    cutoff_14 = TODAY - pd.Timedelta(days=14)
-    cutoff_60 = TODAY - pd.Timedelta(days=60)
+    cutoff_14 = _today() - pd.Timedelta(days=14)
+    cutoff_60 = _today() - pd.Timedelta(days=60)
     last_14 = cgm[cgm["datetime"] >= cutoff_14]
     last_60 = cgm[cgm["datetime"] >= cutoff_60]
     if last_14.empty:
@@ -413,7 +419,7 @@ def _render_attention_action_items(data: HealthData) -> None:
                      "low": COLORS["chart_series"][1]}.get(pri, COLORS["text_muted"])
         due = row.get("due_date")
         if pd.notna(due):
-            days = (due - TODAY).days
+            days = (due - _today()).days
             if days < 0:
                 due_text = f"<span style='color:{COLORS['danger']}'>overdue {-int(days)}d</span>"
             elif days <= 7:
@@ -450,7 +456,7 @@ def _render_attention_nof1(data: HealthData) -> None:
         days_remaining = "—"
         if end:
             try:
-                d = (pd.Timestamp(end) - TODAY).days
+                d = (pd.Timestamp(end) - _today()).days
                 days_remaining = f"{d}d left" if d > 0 else "ending"
             except Exception:
                 pass
@@ -476,8 +482,8 @@ def _render_attention_protocol(data: HealthData) -> None:
     if "end_date" in prot.columns:
         ending = prot[prot["end_date"].notna()].copy()
         ending["end_date"] = pd.to_datetime(ending["end_date"], errors="coerce")
-        ending = ending[(ending["end_date"] >= TODAY) &
-                        (ending["end_date"] <= TODAY + pd.Timedelta(days=7))]
+        ending = ending[(ending["end_date"] >= _today()) &
+                        (ending["end_date"] <= _today() + pd.Timedelta(days=7))]
         for _, row in ending.iterrows():
             flags.append((row["name"], f"cycle ends {row['end_date'].strftime('%b %d')}"))
 
@@ -518,7 +524,7 @@ def _pinned_biomarker_chart(data: HealthData, prefs: dict) -> go.Figure | None:
     pins = pinned_biomarkers(prefs)
     if not pins or data.bloodwork.empty:
         return None
-    cutoff = TODAY - pd.Timedelta(days=90)
+    cutoff = _today() - pd.Timedelta(days=90)
     bw = data.bloodwork.copy()
     bw = bw[bw["date"] >= cutoff]
     if bw.empty:
@@ -584,7 +590,7 @@ def _hrv_sleep_chart(data: HealthData) -> go.Figure | None:
     w = data.wearables.copy()
     if w.empty:
         return None
-    cutoff = TODAY - pd.Timedelta(days=90)
+    cutoff = _today() - pd.Timedelta(days=90)
     w = w[w["date"] >= cutoff].sort_values("date")
     if w.empty:
         w = data.wearables.sort_values("date").tail(90)
@@ -820,7 +826,7 @@ def _derive_recommendations(data: HealthData) -> list[dict]:
                 })
 
     if not data.training.empty:
-        recent = data.training[data.training["date"] >= TODAY - pd.Timedelta(days=7)]
+        recent = data.training[data.training["date"] >= _today() - pd.Timedelta(days=7)]
         z2 = recent["zone2_min"].sum() if "zone2_min" in recent else 0
         if z2 < 150:
             recs.append({
@@ -871,13 +877,13 @@ def render_row_clinician(data: HealthData, prefs: dict) -> None:
     if visit and visit.get("date"):
         try:
             visit_date = pd.Timestamp(visit["date"])
-            days = (visit_date - TODAY).days
+            days = (visit_date - _today()).days
             last_summary = visit.get("last_summary_generated")
             last_text = ""
             if last_summary:
                 try:
                     ls = pd.Timestamp(last_summary)
-                    last_text = f"Last summary generated {(TODAY - ls).days} days ago."
+                    last_text = f"Last summary generated {(_today() - ls).days} days ago."
                 except Exception:
                     pass
             st.markdown(

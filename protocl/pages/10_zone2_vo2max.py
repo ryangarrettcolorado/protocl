@@ -34,7 +34,8 @@ if training.empty:
 training = training.sort_values("date").reset_index(drop=True)
 training["week"] = training["date"].dt.to_period("W").dt.start_time
 
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 last_7 = training[training["date"] >= TODAY - pd.Timedelta(days=7)]
 last_28 = training[training["date"] >= TODAY - pd.Timedelta(days=28)]
 

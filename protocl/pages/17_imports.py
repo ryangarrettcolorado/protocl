@@ -235,7 +235,8 @@ def log_import(source_type: str, filename: str, n_imported: int,
 # ────────────────────────────────────────────────────────────────────────────
 data = load_data()
 log_df = data.import_log.copy() if hasattr(data, "import_log") else pd.DataFrame()
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 last_import = "—"
 if not log_df.empty and "timestamp" in log_df.columns:

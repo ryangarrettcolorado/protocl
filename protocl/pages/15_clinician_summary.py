@@ -30,7 +30,8 @@ with col_refresh:
         refresh_data()
 
 data = load_data()
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 BIRTH_DATE = pd.Timestamp("1983-11-14")
 chrono_age = (TODAY - BIRTH_DATE).days / 365.25
 

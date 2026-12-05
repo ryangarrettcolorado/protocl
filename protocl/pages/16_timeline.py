@@ -23,7 +23,8 @@ with col_refresh:
         refresh_data()
 
 data = load_data()
-TODAY = pd.Timestamp("2026-05-25")
+from modules.time_range import today as _today
+TODAY = _today()
 
 # ────────────────────────────────────────────────────────────────────────────
 # Event categories (color-coded)

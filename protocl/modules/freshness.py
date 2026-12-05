@@ -24,6 +24,7 @@ SOURCE_LABELS = {
     "training_gpx": "Training",
     "strava_api": "Strava",
     "apple_healthkit_connector": "Wearables",
+    "healthkit_json": "Wearables",        # Health Auto Export → Drive sync
     "manual_entry": "Daily Log",
 }
 
