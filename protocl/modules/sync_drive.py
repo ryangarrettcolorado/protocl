@@ -111,6 +111,20 @@ class SyncReport:
         return rows
 
 
+def _folder_id(raw: Optional[str]) -> Optional[str]:
+    """Pull a Drive folder ID out of a pasted value.
+
+    Tolerates ``NAME = "id"`` lines, quotes, whitespace and full folder URLs,
+    which are easy to paste into a secret by mistake.
+    """
+    if not raw:
+        return None
+    import re
+    ids = re.findall(r"[A-Za-z0-9_-]{20,}", raw)
+    ids = [i for i in ids if not i.isupper()]  # skip env-var names
+    return ids[-1] if ids else None
+
+
 # ─── Google Drive client (lazy import so tests don't need credentials) ────
 
 def _drive_service():
@@ -216,8 +230,8 @@ def sync_health_auto_export(
     """
     report = SyncReport()
 
-    folder_id = os.environ.get(FOLDER_ENV)
-    archive_id = os.environ.get(ARCHIVE_ENV)
+    folder_id = _folder_id(os.environ.get(FOLDER_ENV))
+    archive_id = _folder_id(os.environ.get(ARCHIVE_ENV))
     if not folder_id:
         report.errors.append(f"{FOLDER_ENV} not set")
         return report
