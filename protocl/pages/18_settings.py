@@ -347,7 +347,17 @@ with st.expander("🏠 Home Dashboard Layout", expanded=True):
     all_bms = sorted(ref.keys())
     pretty_to_canonical = {display_name(b): b for b in all_bms}
     current_pins = layout.get("pinned_biomarkers") or []
-    current_pretty = [display_name(b) for b in current_pins if b in ref]
+    # Pins may be legacy unit-suffixed keys (apob_mg_dl); map each to its
+    # catalog key so the default matches an option label.
+    from modules.biomarker_catalog import load_catalog
+    _cat = load_catalog()
+    canonical_to_pretty = {b: p for p, b in pretty_to_canonical.items()}
+    current_pretty = []
+    for b in current_pins:
+        m = _cat.get(b)
+        label = canonical_to_pretty.get(m.canonical_key) if m else None
+        if label and label not in current_pretty:
+            current_pretty.append(label)
     chosen = st.multiselect(
         "Pin up to 5 biomarkers",
         options=sorted(pretty_to_canonical.keys()),

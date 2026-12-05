@@ -55,6 +55,15 @@ from modules.time_range import today as _today
 # Helpers
 # ────────────────────────────────────────────────────────────────────────────
 
+
+def _backup(path) -> None:
+    try:
+        from modules import persist
+        persist.persist(path, reason="app edit")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _safe(value: Any, fmt: str = "{:.0f}", placeholder: str = "—") -> str:
     """Format a value with graceful fallback."""
     try:
@@ -395,6 +404,7 @@ def _update_action_status(item_id: str, new_status: str) -> None:
     cur = pd.read_csv(path)
     cur.loc[cur["id"] == item_id, "status"] = new_status
     cur.to_csv(path, index=False)
+    _backup(path)
     st.cache_data.clear()
 
 
@@ -531,9 +541,19 @@ def _pinned_biomarker_chart(data: HealthData, prefs: dict) -> go.Figure | None:
         # Fall back to all-time so the chart isn't empty for older data.
         bw = data.bloodwork.copy()
     ref = load_reference()
+    # Pins and data may use different key styles (catalog "apob" vs legacy
+    # "apob_mg_dl"); compare both through the catalog.
+    from modules.biomarker_catalog import load_catalog
+    _cat = load_catalog()
+
+    def _ck(k):
+        m = _cat.get(k) if isinstance(k, str) else None
+        return m.canonical_key if m else k
+
+    bw["_ck"] = bw["biomarker_canonical"].map(_ck)
     fig = go.Figure()
     for i, bm in enumerate(pins):
-        sub = bw[bw["biomarker_canonical"] == bm].sort_values("date")
+        sub = bw[bw["_ck"] == _ck(bm)].sort_values("date")
         if sub.empty:
             continue
         r = ref.get(bm, {})
