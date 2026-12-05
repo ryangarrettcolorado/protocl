@@ -28,6 +28,12 @@ jobs:
           PROTOCL_DATA_TOKEN: ${{ secrets.PROTOCL_DATA_TOKEN }}
         run: |
           if [ -n "$PROTOCL_DATA_TOKEN" ]; then
+            # Shape check only — never prints the token itself.
+            t="$PROTOCL_DATA_TOKEN"
+            echo "Token length: ${#t}"
+            case "$t" in github_pat_*|ghp_*) echo "Prefix: OK" ;; *) echo "Prefix: unexpected (should start with github_pat_)";; esac
+            case "$t" in *\"*|*\'*) echo "WARNING: token contains quote characters";; esac
+            case "$t" in *" "*|*$'\n'*|*$'\t'*) echo "WARNING: token contains spaces or line breaks";; esac
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "PROTOCL_DATA_TOKEN secret is not set — skipping sync so no"
