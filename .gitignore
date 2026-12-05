@@ -61,3 +61,7 @@ data/profiles/
 # Stray temp scripts from cron runs
 _tmp_*.py
 pull_strava_and_write_raw.py
+
+# Owner's real data lives in the private protocl-data repo (see
+# protocl/modules/private_data.py). Never commit it here.
+protocl/data/ryan/

@@ -8,45 +8,74 @@ on:
     - cron: '0 5,11,17,23 * * *'
   workflow_dispatch:
 
+# This repo is public. Personal data is read from and written to the private
+# data repo (PROTOCL_DATA_REPO), never committed here.
+permissions:
+  contents: read
+
+env:
+  PROTOCL_DATA_REPO: ryangarrettcolorado/protocl-data
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - name: Check private data repo access
+        id: gate
+        env:
+          PROTOCL_DATA_TOKEN: ${{ secrets.PROTOCL_DATA_TOKEN }}
+        run: |
+          if [ -n "$PROTOCL_DATA_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "PROTOCL_DATA_TOKEN secret is not set — skipping sync so no"
+            echo "personal data is written into this public repo."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out private data repo into protocl/data/ryan
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v5
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ env.PROTOCL_DATA_REPO }}
+          token: ${{ secrets.PROTOCL_DATA_TOKEN }}
+          path: protocl/data/ryan
 
       - name: Set up Python
+        if: steps.gate.outputs.enabled == 'true'
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           cache: 'pip'
 
       - name: Install dependencies
+        if: steps.gate.outputs.enabled == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run sync script
+        if: steps.gate.outputs.enabled == 'true'
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # HealthKit → Drive sync (no-op if either secret is unset)
           HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID }}
           HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID }}
           GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -f scripts/daily_sync.py ]; then
-            python scripts/daily_sync.py
-          else
-            echo "scripts/daily_sync.py not found — skipping"
-          fi
+        run: python scripts/daily_sync.py
 
-      - name: Commit data changes
+      - name: Commit data changes to the private data repo
+        if: steps.gate.outputs.enabled == 'true'
+        working-directory: protocl/data/ryan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # Pick up CSV mutations from both the legacy Strava sync (data/)
-          # and the Health Auto Export ingester (protocl/data/ryan/).
-          git add data/ protocl/data/ryan/ || true
-          git diff --staged --quiet || git commit -m "chore(sync): healthkit + strava $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push || true
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "chore(sync): healthkit $(date -u +%Y-%m-%dT%H:%MZ)"
+            # The app may have pushed in the meantime; rebase onto it once.
+            git push || { git pull --rebase && git push; }
+          fi

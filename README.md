@@ -30,17 +30,25 @@ Pages 13 (Recommendations) and 15 (Clinician Summary) will flip from
 **DEMO MODE** to **LLM LIVE**. The rule-based engine still drives the
 deterministic output — the LLM only rewrites/expands it.
 
-### Enable GitHub data sync
+### Personal data lives in a private repo
+
+This repo is public and holds code + demo data only. Real data for the owner
+profile lives at the top level of a private repo. `modules/private_data.py`
+downloads it into `protocl/data/ryan/` when the app starts (and every 15
+minutes), and uploads any file the app changes back to it. Without these
+secrets the app runs in demo mode on `protocl/data/samples/`:
 
 ```toml
-GITHUB_TOKEN  = "ghp_..."           # fine-grained PAT with contents:write
-GITHUB_REPO   = "owner/repo"        # private repo for snapshots
-GITHUB_BRANCH = "main"              # optional
+PROTOCL_DATA_REPO   = "owner/protocl-data"
+PROTOCL_DATA_TOKEN  = "github_pat_..."   # fine-grained, this repo only, Contents: read & write
+PROTOCL_DATA_BRANCH = "main"             # optional
 ```
 
-A nightly Actions workflow (`.github/workflows/snapshot.yml`) commits every
-CSV/JSON under `data/<user>/` to the configured repo. Trigger manually any
-time via **Actions → Protocōl — Nightly data snapshot → Run workflow**.
+`protocl/data/ryan/` is gitignored here. The Daily Sync workflow
+(`.github/workflows/sync.yml`) checks the private repo out into that folder,
+pulls new Health Auto Export files from Google Drive, and commits the result
+to the private repo. It needs the repository secret `PROTOCL_DATA_TOKEN` and
+skips itself when that is missing.
 
 ---
 

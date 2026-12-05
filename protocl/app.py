@@ -28,6 +28,13 @@ st.set_page_config(
 )
 
 
+# Load the owner's real data from the private data repo (or seed demo data
+# when none is configured). Runs before auth/consent, which read data/ryan/.
+from modules import private_data
+
+private_data.hydrate()
+
+
 # v3.2 — authenticate, assign role + profile, gate consent, render chrome.
 # This stops the run (login / denial / consent screens) for unauthenticated,
 # unauthorized, or not-yet-consented users before any page renders.
@@ -84,3 +91,7 @@ except Exception as _exc:  # noqa: BLE001 — last-resort page guard
             st.success("Thanks — context sent.")
         except Exception:
             st.warning("Couldn't send automatically. Use the feedback widget in the sidebar.")
+finally:
+    # Upload anything this run changed in data/ryan/ to the private data repo
+    # (also runs when a page calls st.rerun / st.stop).
+    private_data.push_changes()
