@@ -243,14 +243,21 @@ def status_label(value: float, optimal_low: float | None, optimal_high: float | 
     """Return Optimal / Monitor / Risk / Unknown."""
     if pd.isna(value):
         return "Unknown"
-    if lab_low is not None and lab_high is not None:
-        if value < lab_low or value > lab_high:
-            return "Risk"
-    if optimal_low is not None and optimal_high is not None:
-        if optimal_low <= value <= optimal_high:
-            return "Optimal"
-        return "Monitor"
-    return "Unknown"
+
+    def _b(x):
+        return None if x is None or pd.isna(x) else x
+
+    lab_low, lab_high = _b(lab_low), _b(lab_high)
+    optimal_low, optimal_high = _b(optimal_low), _b(optimal_high)
+    # One-sided bounds are common (LDL < 100, HDL > 60, eGFR > 90), so check
+    # whichever side exists rather than requiring both.
+    if (lab_low is not None and value < lab_low) or (lab_high is not None and value > lab_high):
+        return "Risk"
+    if optimal_low is None and optimal_high is None:
+        return "Unknown"
+    if (optimal_low is None or value >= optimal_low) and (optimal_high is None or value <= optimal_high):
+        return "Optimal"
+    return "Monitor"
 
 
 def status_badge_html(label: str) -> str:

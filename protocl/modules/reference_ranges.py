@@ -50,10 +50,46 @@ def load_reference() -> dict[str, dict[str, Any]]:
     callers (``home_dashboard.py``, ``04_bloodwork.py``, etc.) keep working.
     """
     catalog = biomarker_catalog.load_catalog()
-    out: dict[str, dict[str, Any]] = {}
+    out = _ReferenceDict(catalog)
     for marker in catalog.markers:
         out[marker.canonical_key] = marker.as_legacy_entry()
     return out
+
+
+class _ReferenceDict(dict):
+    """Reference dict that also answers for aliases and legacy keys.
+
+    Callers do ``ref.get(row["biomarker_canonical"])``; real bloodwork uses
+    legacy unit-suffixed keys (``hdl_c_mg_dl``) that the v2.0 catalog keys
+    (``hdl_c``) don't match, which left most markers without optimal ranges.
+    Iteration still yields only canonical keys.
+    """
+
+    def __init__(self, catalog):
+        super().__init__()
+        self._catalog = catalog
+
+    def _resolve(self, key):
+        if isinstance(key, str):
+            marker = self._catalog.get(key)
+            if marker is not None and dict.__contains__(self, marker.canonical_key):
+                return dict.__getitem__(self, marker.canonical_key)
+        return None
+
+    def __missing__(self, key):
+        hit = self._resolve(key)
+        if hit is None:
+            raise KeyError(key)
+        return hit
+
+    def get(self, key, default=None):
+        if dict.__contains__(self, key):
+            return dict.__getitem__(self, key)
+        hit = self._resolve(key)
+        return default if hit is None else hit
+
+    def __contains__(self, key):
+        return dict.__contains__(self, key) or self._resolve(key) is not None
 
 
 def get(canonical: str) -> dict[str, Any] | None:

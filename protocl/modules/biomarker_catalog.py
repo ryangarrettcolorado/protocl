@@ -18,6 +18,7 @@ Design goals
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import lru_cache
@@ -208,6 +209,37 @@ class Catalog:
         if not key_or_alias:
             return None
         norm = _normalize_lookup(key_or_alias)
+        hit = self._by_key.get(norm) or self._by_alias.get(norm)
+        if hit is not None:
+            return hit
+        return self._get_legacy(key_or_alias)
+
+    def _get_legacy(self, key: str) -> Marker | None:
+        """Resolve a legacy unit-suffixed key (``hdl_c_mg_dl``, ``tsh_uiu_ml``).
+
+        Bloodwork imported before the v2.0 catalog (LabCorp migration, the
+        biomarker_aliases.py normalizer) stores keys with the unit appended.
+        Try an explicit override, then the key with its unit suffix stripped,
+        then that legacy key's own alias list.
+        """
+        k = key.strip().lower()
+        if k in _LEGACY_OVERRIDES:
+            return self._lookup_exact(_LEGACY_OVERRIDES[k])
+        base = _UNIT_SUFFIX.sub("", k)
+        if base != k:
+            hit = self._lookup_exact(base)
+            if hit is not None:
+                return hit
+        from modules.biomarker_aliases import ALIASES  # local: avoid import cycles
+
+        for alias in ALIASES.get(k, ()):
+            hit = self._lookup_exact(alias)
+            if hit is not None:
+                return hit
+        return None
+
+    def _lookup_exact(self, key_or_alias: str) -> Marker | None:
+        norm = _normalize_lookup(key_or_alias)
         return self._by_key.get(norm) or self._by_alias.get(norm)
 
     def require(self, key_or_alias: str) -> Marker:
@@ -278,6 +310,19 @@ class Catalog:
                 seen.add(m.category)
                 cats.append(m.category)
         return cats
+
+
+# Unit suffixes used by legacy canonical keys (see biomarker_aliases.py).
+_UNIT_SUFFIX = re.compile(
+    r"_(mg_dl|g_dl|ng_dl|ug_dl|pg_ml|ng_ml|uiu_ml|miu_ml|mmol_l|nmol_l|"
+    r"u_l|mg_l|k_ul|m_ul|ml_min|fl|pg|pct)$"
+)
+
+# Legacy keys whose unit-stripped form doesn't name the right catalog marker.
+_LEGACY_OVERRIDES: dict[str, str] = {
+    # LabCorp's standard free T (test 140226) is the direct/analog assay.
+    "testosterone_free_pg_ml": "free_testosterone_direct",
+}
 
 
 def _normalize_lookup(s: str) -> str:

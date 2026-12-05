@@ -199,6 +199,27 @@ if not latest.empty:
 # Panel-grouped sections (collapsible)
 # ────────────────────────────────────────────────────────────────────────────
 
+def _num(v):
+    """None for missing/NaN/blank bounds, else the float."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if f != f else f  # NaN check
+
+
+def _fmt_range(lo, hi) -> str:
+    lo, hi = _num(lo), _num(hi)
+    fmt = lambda x: f"{x:g}"  # noqa: E731
+    if lo is not None and hi is not None:
+        return f"{fmt(lo)}–{fmt(hi)}"
+    if hi is not None:
+        return f"< {fmt(hi)}"
+    if lo is not None:
+        return f"> {fmt(lo)}"
+    return "—"
+
+
 PANEL_ICONS = {
     "cardiovascular": "❤️",
     "glucose": "🩸",
@@ -225,7 +246,8 @@ if not latest.empty:
             bm = row["biomarker_canonical"]
             r = ref.get(bm, {})
             opt_lo, opt_hi = r.get("optimal_low"), r.get("optimal_high")
-            lab_lo, lab_hi = r.get("lab_low") or row.get("lab_ref_low"), r.get("lab_high") or row.get("lab_ref_high")
+            lab_lo = _num(r.get("lab_low")) if _num(r.get("lab_low")) is not None else _num(row.get("lab_ref_low"))
+            lab_hi = _num(r.get("lab_high")) if _num(r.get("lab_high")) is not None else _num(row.get("lab_ref_high"))
             s = status_label(row["value"], opt_lo, opt_hi, lab_lo, lab_hi)
             if s == "Optimal": c_opt += 1
             elif s == "Monitor": c_mon += 1
@@ -245,8 +267,8 @@ if not latest.empty:
                 "Biomarker": display_name(bm),
                 "Value": f"{row['value']} {row['unit']}",
                 "Δ": f"{arrow} {abs(delta):.2f}" if delta is not None else "—",
-                "Optimal Range": f"{opt_lo}–{opt_hi}" if opt_lo is not None else "—",
-                "Lab Range": f"{lab_lo}–{lab_hi}" if lab_lo is not None else "—",
+                "Optimal Range": _fmt_range(opt_lo, opt_hi),
+                "Lab Range": _fmt_range(lab_lo, lab_hi),
                 "Status": s,
                 "Source": r.get("source", "—"),
                 "Tier": r.get("tier", "—"),
