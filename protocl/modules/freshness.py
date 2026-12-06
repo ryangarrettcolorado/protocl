@@ -48,7 +48,12 @@ def _read_log() -> pd.DataFrame:
                                        "rows_imported", "rows_skipped_duplicate",
                                        "errors", "imported_by"])
     df = pd.read_csv(LOG_PATH)
-    df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
+    # The log mixes naive timestamps (app, server clock = UTC) with
+    # tz-aware ones (Daily Sync). Parse all as UTC, then drop the tz so
+    # they compare against a naive UTC "now".
+    df["timestamp"] = (pd.to_datetime(df["timestamp"], errors="coerce",
+                                      utc=True, format="mixed")
+                       .dt.tz_localize(None))
     return df.dropna(subset=["timestamp"])
 
 
@@ -58,7 +63,17 @@ def _latest_per_feed(df: pd.DataFrame) -> dict[str, pd.Timestamp]:
         sub = df[df["source_type"] == source_type]
         if sub.empty:
             continue
-        out[label] = sub["timestamp"].max()
+        ts = sub["timestamp"].max()
+        if label not in out or ts > out[label]:
+            out[label] = ts
+    # The Drive sync logs one row per target file; InBody scans it imports
+    # count as Body Comp, not Wearables.
+    if "imported_by" in df.columns:
+        body = df[df["imported_by"].astype(str).str.endswith(":inbody")]
+        if not body.empty:
+            ts = body["timestamp"].max()
+            if "Body Comp" not in out or ts > out["Body Comp"]:
+                out["Body Comp"] = ts
     return out
 
 
@@ -95,7 +110,7 @@ def render_freshness_strip(*, show_build: bool = True) -> None:
     """Render a single-row strip of pills above the page header."""
     df = _read_log()
     latest = _latest_per_feed(df)
-    now = datetime.now()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
 
     color_to_css = {
         "green": "background:var(--brand-success-soft); color:var(--brand-success); border:1px solid var(--brand-success);",
@@ -105,7 +120,7 @@ def render_freshness_strip(*, show_build: bool = True) -> None:
     }
 
     pills_html: list[str] = []
-    for feed_label in SOURCE_LABELS.values():
+    for feed_label in dict.fromkeys(SOURCE_LABELS.values()):  # unique, in order
         ts = latest.get(feed_label)
         if ts is None:
             color = "muted"
