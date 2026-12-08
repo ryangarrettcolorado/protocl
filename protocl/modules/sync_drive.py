@@ -154,12 +154,7 @@ def _drive_service():
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
 
-def _list_pending(service, folder_id: str) -> list[dict]:
-    """List JSON files in the folder that haven't been marked processed.
-
-    A file is 'pending' iff (a) it's a JSON file by mimeType OR name, and
-    (b) its name does NOT end in ``.processed``.
-    """
+def _list_json_in(service, folder_id: str) -> list[dict]:
     q = (f"'{folder_id}' in parents and trashed = false and "
          f"(mimeType = 'application/json' or name contains '.json')")
     items = []
@@ -178,6 +173,40 @@ def _list_pending(service, folder_id: str) -> list[dict]:
         page_token = resp.get("nextPageToken")
         if not page_token:
             break
+    return items
+
+
+def _subfolders(service, folder_id: str) -> list[dict]:
+    q = (f"'{folder_id}' in parents and trashed = false and "
+         "mimeType = 'application/vnd.google-apps.folder'")
+    resp = service.files().list(q=q, fields="files(id, name)", pageSize=100).execute()
+    return resp.get("files", [])
+
+
+def _list_pending(service, folder_id: str, archive_id: Optional[str] = None) -> list[dict]:
+    """List JSON files waiting to be ingested.
+
+    Looks in the configured folder first. If it holds no JSON, also looks one
+    level down: Health Auto Export writes into a subfolder of whatever folder
+    you pick (e.g. "Health Auto Export/Protocol"), so the secret often names
+    the parent. The archive folder and folders whose names start with "_"
+    (e.g. "_processed") are skipped so archived files are never re-imported.
+    Raises if the service account can't open the configured folder — Drive
+    otherwise answers with an empty list, which looks like "no new data".
+    """
+    meta = service.files().get(fileId=folder_id, fields="id, name, mimeType").execute()
+    logger.info("sync_drive: watching folder %r", meta.get("name"))
+
+    items = _list_json_in(service, folder_id)
+    if not items:
+        for sub in _subfolders(service, folder_id):
+            name = sub.get("name", "")
+            if sub.get("id") == archive_id or name.startswith("_"):
+                continue
+            found = _list_json_in(service, sub["id"])
+            if found:
+                logger.info("sync_drive: %d file(s) in subfolder %r", len(found), name)
+            items.extend(found)
     # Process oldest first so we maintain temporal order
     items.sort(key=lambda f: f.get("modifiedTime", ""))
     return items
@@ -242,9 +271,14 @@ def sync_health_auto_export(
         return report
 
     try:
-        pending = _list_pending(service, folder_id)
+        pending = _list_pending(service, folder_id, archive_id)
     except Exception as e:
-        report.errors.append(f"Drive list failed: {e}")
+        msg = str(e)
+        if "404" in msg or "notFound" in msg or "File not found" in msg:
+            msg = (f"{FOLDER_ENV} names a folder the service account can't "
+                   "open. Share the folder with the service account's "
+                   "client_email, or fix the ID.")
+        report.errors.append(f"Drive list failed: {msg}")
         return report
 
     report.files_seen = len(pending)
