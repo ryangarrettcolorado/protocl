@@ -6,9 +6,11 @@ is self-contained — failure in one does not block the others.
 Tasks currently wired up:
 1. **healthkit_json** — pull new Health Auto Export JSON files from
    Google Drive and merge into ``protocl/data/ryan/`` CSVs.
-2. **strava** — placeholder for the existing daily Strava refresh
-   (handled separately by an older mechanism that already produces
-   ``chore(sync): daily Strava refresh`` commits).
+2. **strava** — refresh an OAuth token, pull recent activities from the
+   Strava API, and merge them into ``protocl/data/ryan/training.csv`` via
+   ``protocl/scripts/load_strava.py`` (dedupes by strava_id). Needs the
+   STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / STRAVA_REFRESH_TOKEN secrets;
+   a no-op when they are unset.
 
 Exit code is the count of tasks that errored. ``0`` is success.
 
@@ -171,10 +173,139 @@ def sync_healthkit() -> int:
     return 0
 
 
+STRAVA_TOKEN_URL = "https://www.strava.com/oauth/token"
+STRAVA_ACTIVITIES_URL = "https://www.strava.com/api/v3/athlete/activities"
+TRAINING_CSV = REPO_ROOT / "protocl" / "data" / "ryan" / "training.csv"
+# Raw API dump goes to a temp dir: protocl/data/ryan is the private data
+# repo checkout and everything in it gets committed.
+STRAVA_RAW_JSON = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "_strava_raw.json"
+# Re-pull this many days before the newest Strava row so late uploads and
+# edits are caught. load_strava.py dedupes by strava_id, so overlap is safe.
+STRAVA_LOOKBACK_DAYS = 30
+
+
+def _strava_after_epoch() -> int:
+    """Unix time to request activities after: newest Strava row minus lookback."""
+    import pandas as pd
+
+    floor = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    try:
+        df = pd.read_csv(TRAINING_CSV)
+        dates = pd.to_datetime(
+            df.loc[df["source"].fillna("").str.contains("strava"), "date"],
+            errors="coerce", utc=True,
+        ).dropna()
+        if not dates.empty:
+            floor = max(floor, dates.max() - pd.Timedelta(days=STRAVA_LOOKBACK_DAYS))
+    except FileNotFoundError:
+        pass
+    return int(floor.timestamp())
+
+
+def _fetch_strava_activities(client_id: str, client_secret: str,
+                             refresh_token: str) -> list[dict]:
+    import requests
+
+    tok = requests.post(STRAVA_TOKEN_URL, data={
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "grant_type": "refresh_token",
+        "refresh_token": refresh_token,
+    }, timeout=30)
+    tok.raise_for_status()
+    access = tok.json()["access_token"]
+
+    after = _strava_after_epoch()
+    acts: list[dict] = []
+    page = 1
+    while True:
+        r = requests.get(
+            STRAVA_ACTIVITIES_URL,
+            headers={"Authorization": f"Bearer {access}"},
+            params={"after": after, "per_page": 100, "page": page},
+            timeout=30,
+        )
+        r.raise_for_status()
+        batch = r.json()
+        if not batch:
+            break
+        acts.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    log.info("strava: fetched %d activities since %s", len(acts),
+             datetime.fromtimestamp(after, tz=timezone.utc).date())
+    return acts
+
+
+def _load_strava_module():
+    import importlib.util
+
+    path = REPO_ROOT / "protocl" / "scripts" / "load_strava.py"
+    spec = importlib.util.spec_from_file_location("load_strava", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def sync_strava() -> int:
+    """Pull recent Strava activities via the API and merge into training.csv.
+
+    Needs STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET and STRAVA_REFRESH_TOKEN
+    (a refresh token issued with the ``activity:read_all`` scope). Returns 0
+    on success or when not configured, 1 on error.
+    """
+    client_id = os.environ.get("STRAVA_CLIENT_ID")
+    client_secret = os.environ.get("STRAVA_CLIENT_SECRET")
+    refresh_token = os.environ.get("STRAVA_REFRESH_TOKEN")
+
+    log.info("────────── strava pipeline preflight ──────────")
+    for name, val in (("STRAVA_CLIENT_ID", client_id),
+                      ("STRAVA_CLIENT_SECRET", client_secret),
+                      ("STRAVA_REFRESH_TOKEN", refresh_token)):
+        log.info("  %-21s: %s", name,
+                 "SET" if val else "NOT SET (set in GitHub Secrets to enable)")
+    if not (client_id and client_secret and refresh_token):
+        log.info("skipping strava sync (secrets missing)")
+        return 0
+
+    try:
+        acts = _fetch_strava_activities(client_id, client_secret, refresh_token)
+    except Exception as e:  # noqa: BLE001 — report, don't crash other tasks
+        log.error("strava fetch failed: %s", e)
+        return 1
+
+    if not acts:
+        log.info("strava: no activities in window")
+        return 0
+
+    try:
+        loader = _load_strava_module()
+        import pandas as pd
+
+        notes = pd.read_csv(TRAINING_CSV)["notes"].fillna("")
+        fresh = [a for a in acts
+                 if not notes.str.contains(f"strava_id:{a.get('id')}", regex=False).any()]
+        if not fresh:
+            log.info("strava: all %d activities already merged", len(acts))
+            return 0
+
+        STRAVA_RAW_JSON.write_text(json.dumps({"result": fresh}))
+        loader.RAW_JSON = STRAVA_RAW_JSON
+        loader.TRAINING_CSV = TRAINING_CSV
+        loader.IMPORT_LOG_CSV = TRAINING_CSV.parent / "import_log.csv"
+        loader.main()
+    except Exception as e:  # noqa: BLE001
+        log.exception("strava merge failed: %s", e)
+        return 1
+    return 0
+
+
 def main() -> int:
     failures = 0
     log.info("=== daily_sync starting ===")
     failures += sync_healthkit()
+    failures += sync_strava()
     log.info("=== daily_sync done (%d task failures) ===", failures)
     return failures
 

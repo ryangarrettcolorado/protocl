@@ -91,6 +91,10 @@ jobs:
           HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID }}
           HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID }}
           GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          # Strava API → training.csv (no-op if any is unset)
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
         run: python scripts/daily_sync.py
 
       - name: Commit data changes to the private data repo
@@ -103,7 +107,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No data changes."
           else
-            git commit -m "chore(sync): healthkit $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -m "chore(sync): healthkit + strava $(date -u +%Y-%m-%dT%H:%MZ)"
             # The app may have pushed in the meantime; rebase onto it once.
             git push || { git pull --rebase && git push; }
           fi
