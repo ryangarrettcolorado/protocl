@@ -56,12 +56,32 @@ def test_reference_dict_survives_pickle():
     assert ref.get("hdl_c_mg_dl") is not None
 
 
-def test_owner_bloodwork_mostly_resolves():
-    bw = pd.read_csv(ROOT / "protocl" / "data" / "ryan" / "bloodwork.csv")
+# Marker names (no values) used by the owner's LabCorp import, which now
+# lives in the private data repo.
+LABCORP_KEYS = """albumin_g_dl alp_u_l alt_u_l ast_u_l basophils_pct bun_creatinine_ratio
+bun_mg_dl calcium_mg_dl chloride_mmol_l co2_mmol_l creatinine_mg_dl dhea_s_ug_dl
+egfr_ml_min eosinophils_pct estradiol_pg_ml fasting_insulin_uiu_ml free_t3_pg_ml
+free_t4_ng_dl globulin_g_dl glucose_mg_dl hba1c_pct hdl_c_mg_dl hematocrit_pct
+hemoglobin_g_dl hscrp_mg_l ldl_c_mg_dl lh_miu_ml lymphocytes_abs_k_ul lymphocytes_pct
+mch_pg mchc_g_dl mcv_fl monocytes_pct neutrophils_abs_k_ul neutrophils_pct
+platelets_k_ul potassium_mmol_l prolactin_ng_ml psa_ng_ml rbc_m_ul rdw_pct shbg_nmol_l
+sodium_mmol_l testosterone_free_pg_ml testosterone_total_ng_dl total_bilirubin_mg_dl
+total_cholesterol_mg_dl total_protein_g_dl triglycerides_mg_dl tsh_uiu_ml
+vitamin_d_ng_ml vldl_c_mg_dl wbc_k_ul""".split()
+
+
+def test_labcorp_keys_resolve():
     ref = load_reference()
-    keys = bw["biomarker_canonical"].unique()
-    missing = [k for k in keys if ref.get(k) is None]
-    assert missing == ["vldl_c_mg_dl"]
+    assert [k for k in LABCORP_KEYS if ref.get(k) is None] == ["vldl_c_mg_dl"]
+
+
+def test_sample_bloodwork_resolves():
+    bw = pd.read_csv(ROOT / "protocl" / "data" / "samples" / "bloodwork.csv")
+    ref = load_reference()
+    missing = {k for k in bw["biomarker_canonical"].unique() if ref.get(k) is None}
+    # Not in config/biomarker_catalog.yaml at all (catalog gaps, not mapping bugs).
+    assert missing == {"homa_ir", "homocysteine_umol_l", "vitamin_b12_pg_ml",
+                       "folate_ng_ml", "magnesium_rbc_mg_dl", "omega_3_index_pct"}
 
 
 @pytest.mark.parametrize("value,opt,lab,expected", [
