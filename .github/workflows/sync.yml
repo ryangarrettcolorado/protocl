@@ -1,0 +1,105 @@
+name: Daily Sync
+
+# Runs by hand. Add a `schedule:` trigger once the data repo and secrets exist.
+on:
+  workflow_dispatch:
+
+# This repo is public. Personal data is read from and written to the private
+# data repo (PROTOCL_DATA_REPO), never committed here.
+permissions:
+  contents: read
+
+env:
+  PROTOCL_DATA_REPO: ${{ vars.PROTOCL_DATA_REPO }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check private data repo access
+        id: gate
+        env:
+          PROTOCL_DATA_TOKEN: ${{ secrets.PROTOCL_DATA_TOKEN }}
+        run: |
+          if [ -n "$PROTOCL_DATA_TOKEN" ]; then
+            # Shape check only — never prints the token itself.
+            t="$PROTOCL_DATA_TOKEN"
+            echo "Token length: ${#t}"
+            case "$t" in github_pat_*|ghp_*) echo "Prefix: OK" ;; *) echo "Prefix: unexpected (should start with github_pat_)";; esac
+            case "$t" in *\"*|*\'*) echo "WARNING: token contains quote characters";; esac
+            case "$t" in *" "*|*$'\n'*|*$'\t'*) echo "WARNING: token contains spaces or line breaks";; esac
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "PROTOCL_DATA_TOKEN secret is not set — skipping sync so no"
+            echo "personal data is written into this public repo."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check Google key format
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+        # Shape check only — never prints the key itself.
+        run: |
+          python3 - <<'PY'
+          import json, os
+          raw = os.environ.get("GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON", "")
+          s = raw.strip()
+          print(f"Google key length: {len(raw)}")
+          print("Starts with '{': " + ("yes" if s.startswith("{") else "NO"))
+          print("Ends with '}': " + ("yes" if s.endswith("}") else "NO"))
+          try:
+              d = json.loads(s)
+              print("Valid JSON: yes")
+              print("type=service_account: " + ("yes" if d.get("type") == "service_account" else "NO"))
+              print("has client_email + private_key: " + ("yes" if d.get("client_email") and d.get("private_key") else "NO"))
+          except Exception as e:
+              print(f"Valid JSON: NO ({type(e).__name__} at char {getattr(e, 'pos', '?')})")
+          PY
+
+      - name: Check out private data repo into protocl/data/owner
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.PROTOCL_DATA_REPO }}
+          token: ${{ secrets.PROTOCL_DATA_TOKEN }}
+          path: protocl/data/owner
+
+      - name: Set up Python
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run sync script
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          # HealthKit → Drive sync (no-op if either secret is unset)
+          HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_DRIVE_FOLDER_ID }}
+          HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID: ${{ secrets.HEALTH_AUTO_EXPORT_ARCHIVE_FOLDER_ID }}
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/daily_sync.py
+
+      - name: Commit data changes to the private data repo
+        if: steps.gate.outputs.enabled == 'true'
+        working-directory: protocl/data/owner
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "chore(sync): healthkit $(date -u +%Y-%m-%dT%H:%MZ)"
+            # The app may have pushed in the meantime; rebase onto it once.
+            git push || { git pull --rebase && git push; }
+          fi

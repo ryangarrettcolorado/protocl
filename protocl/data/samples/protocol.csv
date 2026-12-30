@@ -1,0 +1,11 @@
+start_date,end_date,category,name,dose,unit,frequency,route,timing,reason,prescriber,cycle_status,adherence_pct,notes
+2025-08-01,,medication,Sample Medication A,10,mg,daily,oral,evening,Made-up example,Sample Clinic,active,97,
+2026-02-01,2026-07-31,medication,Sample Medication B,5,mg,daily,oral,morning,Made-up seasonal example,Sample Clinic,active,90,Planned end date set
+2025-06-01,,supplement,Creatine,5,g,daily,oral,any time,Strength,self,active,98,
+2025-06-01,,supplement,Fish Oil,2,g,daily,oral,with meals,Heart health,self,active,95,
+2025-06-01,,supplement,Vitamin D,2000,IU,daily,oral,with breakfast,Low winter level,self,active,95,
+2025-06-01,,supplement,Magnesium,200,mg,daily,oral,bedtime,Sleep quality,self,active,92,
+2025-09-01,,supplement,Psyllium Fiber,5,g,daily,oral,before dinner,Cholesterol,self,active,85,
+2025-10-01,,probiotic,Daily Probiotic,1,capsule,daily,oral,morning,Digestion,self,active,88,
+2025-06-01,2025-09-30,supplement,Melatonin,1,mg,as needed,oral,bedtime,Travel sleep,self,completed,90,Stopped after travel season
+2025-07-15,2025-12-15,supplement,Iron,25,mg,every other day,oral,morning,Low ferritin,self,completed,92,Stopped after recheck

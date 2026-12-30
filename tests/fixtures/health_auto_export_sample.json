@@ -1,0 +1,739 @@
+{
+  "data": {
+    "metrics": [
+      {
+        "name": "body_fat_percentage",
+        "data": [
+          {
+            "source": "InBody",
+            "qty": 20.0,
+            "date": "2026-01-09 00:00:00 -0700"
+          },
+          {
+            "source": "InBody",
+            "qty": 20.4,
+            "date": "2026-01-15 00:00:00 -0700"
+          }
+        ],
+        "units": "%"
+      },
+      {
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 30.0
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 30.6,
+            "source": "Apple Watch"
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 31.2,
+            "source": "Apple Watch"
+          }
+        ],
+        "units": "min",
+        "name": "apple_exercise_time"
+      },
+      {
+        "name": "active_energy",
+        "units": "kcal",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 500.0,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 510.0
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 520.0
+          }
+        ]
+      },
+      {
+        "data": [
+          {
+            "qty": 120.0,
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Apple Watch"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 122.4,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 124.8,
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "name": "apple_stand_time",
+        "units": "min"
+      },
+      {
+        "data": [
+          {
+            "source": "Apple Watch",
+            "date": "2025-12-31 00:00:00 -0700",
+            "qty": 97.0
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 98.94,
+            "date": "2026-01-02 00:00:00 -0700"
+          },
+          {
+            "qty": 100.88,
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "name": "apple_sleeping_wrist_temperature",
+        "units": "degF"
+      },
+      {
+        "units": "count",
+        "name": "breathing_disturbances",
+        "data": [
+          {
+            "qty": 2.0,
+            "source": "Apple Watch",
+            "date": "2025-12-31 00:00:00 -0700"
+          },
+          {
+            "qty": 2.04,
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 2.08
+          }
+        ]
+      },
+      {
+        "data": [
+          {
+            "qty": 24.0,
+            "date": "2026-01-09 00:00:00 -0700",
+            "source": "InBody"
+          },
+          {
+            "date": "2026-01-15 00:00:00 -0700",
+            "qty": 24.48,
+            "source": "InBody"
+          }
+        ],
+        "name": "body_mass_index",
+        "units": "count"
+      },
+      {
+        "units": "count",
+        "data": [
+          {
+            "qty": 5.0,
+            "source": "Apple Watch|Sample Phone",
+            "date": "2026-01-01 00:00:00 -0700"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch|Sample Phone",
+            "qty": 5.1
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 5.2,
+            "source": "Apple Watch|Sample Phone"
+          }
+        ],
+        "name": "flights_climbed"
+      },
+      {
+        "data": [
+          {
+            "qty": 68.0,
+            "source": "InBody",
+            "date": "2026-01-09 00:00:00 -0700"
+          },
+          {
+            "date": "2026-01-15 00:00:00 -0700",
+            "source": "InBody",
+            "qty": 69.36
+          }
+        ],
+        "name": "height",
+        "units": "cm"
+      },
+      {
+        "name": "heart_rate",
+        "units": "count/min",
+        "data": [
+          {
+            "Max": 120,
+            "Avg": 70,
+            "source": "Apple Watch|Sample Phone",
+            "date": "2026-01-01 00:00:00 -0700",
+            "Min": 55
+          },
+          {
+            "source": "Apple Watch|Sample Phone",
+            "date": "2026-01-02 00:00:00 -0700",
+            "Max": 121,
+            "Avg": 71,
+            "Min": 56
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Apple Watch|Sample Phone",
+            "Max": 122,
+            "Avg": 72,
+            "Min": 57
+          }
+        ]
+      },
+      {
+        "name": "apple_stand_hour",
+        "data": [
+          {
+            "source": "",
+            "qty": 10.0,
+            "date": "2026-01-01 00:00:00 -0700"
+          },
+          {
+            "source": "",
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 10.2
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 10.4,
+            "source": ""
+          }
+        ],
+        "units": "count"
+      },
+      {
+        "units": "%",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 97.0,
+            "source": "Sample Phone"
+          },
+          {
+            "qty": 98.94,
+            "source": "Sample Phone",
+            "date": "2026-01-02 00:00:00 -0700"
+          },
+          {
+            "qty": 100.88,
+            "source": "Sample Phone",
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "name": "blood_oxygen_saturation"
+      },
+      {
+        "units": "dBASPL",
+        "name": "headphone_audio_exposure",
+        "data": [
+          {
+            "qty": 65.0,
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Sample Phone"
+          },
+          {
+            "qty": 66.3,
+            "source": "Sample Phone",
+            "date": "2026-01-05 00:00:00 -0700"
+          },
+          {
+            "source": "Sample Phone",
+            "date": "2026-01-06 00:00:00 -0700",
+            "qty": 67.6
+          }
+        ]
+      },
+      {
+        "units": "count/min",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 62.0,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 63.24,
+            "date": "2026-01-02 00:00:00 -0700"
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 64.48
+          }
+        ],
+        "name": "resting_heart_rate"
+      },
+      {
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 1700.0,
+            "source": "Apple Watch"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 1734.0,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 1768.0,
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "name": "basal_energy_burned",
+        "units": "kcal"
+      },
+      {
+        "data": [
+          {
+            "qty": 40.0,
+            "source": "Apple Watch",
+            "date": "2026-01-17 00:00:00 -0700"
+          }
+        ],
+        "units": "ml/(kg\u00b7min)",
+        "name": "vo2_max"
+      },
+      {
+        "units": "m",
+        "name": "six_minute_walking_test_distance",
+        "data": [
+          {
+            "source": "Sample Phone",
+            "date": "2026-01-05 00:00:00 -0700",
+            "qty": 600.0
+          },
+          {
+            "qty": 612.0,
+            "date": "2026-01-12 00:00:00 -0700",
+            "source": "Sample Phone"
+          },
+          {
+            "date": "2026-01-19 00:00:00 -0700",
+            "qty": 624.0,
+            "source": "Sample Phone"
+          }
+        ]
+      },
+      {
+        "name": "step_count",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 8000.0,
+            "source": "Apple Watch|Sample Phone"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 8160.0,
+            "source": "Apple Watch|Sample Phone"
+          },
+          {
+            "qty": 8320.0,
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Apple Watch|Sample Phone"
+          }
+        ],
+        "units": "count"
+      },
+      {
+        "name": "heart_rate_variability",
+        "units": "ms",
+        "data": [
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 45.0
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 45.9
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 46.8
+          }
+        ]
+      },
+      {
+        "data": [
+          {
+            "sleepEnd": "2026-01-01 06:15:00 -0700",
+            "deep": 1.0,
+            "totalSleep": 7.0,
+            "core": 4.5,
+            "sleepStart": "2025-12-31 23:00:00 -0700",
+            "inBedEnd": "2026-01-01 06:15:00 -0700",
+            "source": "Apple Watch",
+            "inBedStart": "2025-12-31 23:00:00 -0700",
+            "inBed": 0,
+            "awake": 0.25,
+            "date": "2026-01-01 00:00:00 -0700",
+            "asleep": 0,
+            "rem": 1.5
+          },
+          {
+            "rem": 1.5,
+            "date": "2026-01-03 00:00:00 -0700",
+            "core": 4.5,
+            "inBed": 0,
+            "sleepEnd": "2026-01-03 06:15:00 -0700",
+            "deep": 1.0,
+            "source": "Apple Watch",
+            "sleepStart": "2026-01-02 23:00:00 -0700",
+            "inBedEnd": "2026-01-03 06:15:00 -0700",
+            "totalSleep": 7.0,
+            "inBedStart": "2026-01-02 23:00:00 -0700",
+            "awake": 0.25,
+            "asleep": 0
+          },
+          {
+            "rem": 1.5,
+            "sleepEnd": "2026-01-04 06:15:00 -0700",
+            "awake": 0.25,
+            "inBedStart": "2026-01-03 23:00:00 -0700",
+            "core": 4.5,
+            "inBed": 0,
+            "totalSleep": 7.0,
+            "inBedEnd": "2026-01-04 06:15:00 -0700",
+            "asleep": 0,
+            "sleepStart": "2026-01-03 23:00:00 -0700",
+            "source": "Apple Watch",
+            "date": "2026-01-04 00:00:00 -0700",
+            "deep": 1.0
+          }
+        ],
+        "units": "hr",
+        "name": "sleep_analysis"
+      },
+      {
+        "name": "walking_heart_rate_average",
+        "units": "count/min",
+        "data": [
+          {
+            "qty": 95.0,
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Apple Watch"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 96.9
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 98.8
+          }
+        ]
+      },
+      {
+        "data": [
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 1.5
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 1.53
+          },
+          {
+            "qty": 1.56,
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Apple Watch"
+          }
+        ],
+        "units": "ft/s",
+        "name": "stair_speed_down"
+      },
+      {
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 1.2,
+            "source": "Apple Watch"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 1.22,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 1.25,
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "units": "ft/s",
+        "name": "stair_speed_up"
+      },
+      {
+        "name": "walking_asymmetry_percentage",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Sample Phone",
+            "qty": 2.0
+          },
+          {
+            "qty": 2.04,
+            "source": "Sample Phone",
+            "date": "2026-01-02 00:00:00 -0700"
+          },
+          {
+            "source": "Sample Phone",
+            "qty": 2.08,
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "units": "%"
+      },
+      {
+        "units": "min",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 40.0,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 40.8,
+            "date": "2026-01-02 00:00:00 -0700"
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 41.6
+          }
+        ],
+        "name": "time_in_daylight"
+      },
+      {
+        "name": "weight_body_mass",
+        "data": [
+          {
+            "source": "InBody",
+            "qty": 160.0,
+            "date": "2026-01-09 00:00:00 -0700"
+          },
+          {
+            "date": "2026-01-15 00:00:00 -0700",
+            "qty": 163.2,
+            "source": "InBody"
+          }
+        ],
+        "units": "lb"
+      },
+      {
+        "name": "walking_running_distance",
+        "units": "mi",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 4.0,
+            "source": "Apple Watch|Sample Phone"
+          },
+          {
+            "qty": 4.08,
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch|Sample Phone"
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 4.16,
+            "source": "Apple Watch|Sample Phone"
+          }
+        ]
+      },
+      {
+        "units": "count/min",
+        "name": "respiratory_rate",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 14.0
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 14.28,
+            "source": "Apple Watch"
+          },
+          {
+            "source": "Apple Watch",
+            "date": "2026-01-03 00:00:00 -0700",
+            "qty": 14.56
+          }
+        ]
+      },
+      {
+        "units": "dBASPL",
+        "data": [
+          {
+            "qty": 60.0,
+            "source": "Apple Watch",
+            "date": "2025-12-31 00:00:00 -0700"
+          },
+          {
+            "source": "Apple Watch",
+            "qty": 61.2,
+            "date": "2026-01-01 00:00:00 -0700"
+          },
+          {
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Apple Watch",
+            "qty": 62.4
+          }
+        ],
+        "name": "environmental_audio_exposure"
+      },
+      {
+        "name": "walking_double_support_percentage",
+        "data": [
+          {
+            "source": "Sample Phone",
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 28.0
+          },
+          {
+            "qty": 28.56,
+            "date": "2026-01-02 00:00:00 -0700",
+            "source": "Sample Phone"
+          },
+          {
+            "qty": 29.12,
+            "source": "Sample Phone",
+            "date": "2026-01-03 00:00:00 -0700"
+          }
+        ],
+        "units": "%"
+      },
+      {
+        "name": "walking_speed",
+        "data": [
+          {
+            "qty": 3.0,
+            "date": "2026-01-01 00:00:00 -0700",
+            "source": "Sample Phone"
+          },
+          {
+            "source": "Sample Phone",
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 3.06
+          },
+          {
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Sample Phone",
+            "qty": 3.12
+          }
+        ],
+        "units": "mi/hr"
+      },
+      {
+        "units": "in",
+        "name": "walking_step_length",
+        "data": [
+          {
+            "date": "2026-01-01 00:00:00 -0700",
+            "qty": 28.0,
+            "source": "Sample Phone"
+          },
+          {
+            "source": "Sample Phone",
+            "date": "2026-01-02 00:00:00 -0700",
+            "qty": 28.56
+          },
+          {
+            "qty": 29.12,
+            "date": "2026-01-03 00:00:00 -0700",
+            "source": "Sample Phone"
+          }
+        ]
+      },
+      {
+        "name": "physical_effort",
+        "units": "kcal/hr\u00b7kg",
+        "data": [
+          {
+            "source": "Apple Watch",
+            "date": "2025-12-31 00:00:00 -0700",
+            "qty": 3.0
+          },
+          {
+            "qty": 3.06,
+            "source": "Apple Watch",
+            "date": "2026-01-01 00:00:00 -0700"
+          },
+          {
+            "qty": 3.12,
+            "source": "Apple Watch",
+            "date": "2026-01-02 00:00:00 -0700"
+          }
+        ]
+      },
+      {
+        "name": "blood_glucose",
+        "units": "mg/dL",
+        "data": [
+          {
+            "date": "2026-01-15 08:00:00 -0700",
+            "qty": 92.0,
+            "source": "Lingo"
+          },
+          {
+            "date": "2026-01-15 08:05:00 -0700",
+            "qty": 97.0,
+            "source": "Lingo"
+          },
+          {
+            "date": "2026-01-15 08:10:00 -0700",
+            "qty": 105.0,
+            "source": "Lingo"
+          }
+        ]
+      },
+      {
+        "name": "sleep_analysis",
+        "units": "hr",
+        "data": [
+          {
+            "date": "2026-01-15 00:00:00 -0700",
+            "asleep": 7.2,
+            "deep": 1.3,
+            "rem": 1.8,
+            "source": "Apple Watch"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+# Protocōl v3.2 Beta Tier — access allowlist.
+#
+# Capped at 1 owner + 5 beta friends. Do NOT add a sixth beta slot.
+# Matching is case-insensitive (see protocl/auth.py). After editing this file,
+# redeploy the Streamlit app for changes to take effect.
+
+# Set the real owner address in secrets ([app] owner_email) or the
+# PROTOCL_OWNER_EMAIL environment variable. It overrides the one below.
+owner:
+  email: owner@example.com
+  name: App Owner
+
+beta_users:
+  # Placeholders. Real addresses never belong in a public repository.
+  - email: placeholder1@example.com
+    display_name: "Beta User 1"
+  - email: placeholder2@example.com
+    display_name: "Beta User 2"
+  - email: placeholder3@example.com
+    display_name: "Beta User 3"
+  - email: placeholder4@example.com
+    display_name: "Beta User 4"
+  - email: placeholder5@example.com
+    display_name: "Beta User 5"

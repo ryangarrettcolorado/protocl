@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Streamlit secrets — NEVER COMMIT
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+secrets.toml
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local data scratch (keep committed data/ but ignore tmp)
+data/tmp/
+data/*.tmp
+data/backups/
+
+# Build artifacts
+build/
+dist/
+*.egg
+
+# Raw connector API dumps (reproducible, large)
+protocl/data/owner/_strava_raw.json
+protocl/data/owner/_hr_raw.json
+
+# v3.2 — per-user beta profile data is runtime state. The owner profile
+# (data/owner) and shared/sample templates stay tracked; beta user dirs do not.
+protocl/data/profiles/
+data/profiles/
+
+# Stray temp scripts from cron runs
+_tmp_*.py
+pull_strava_and_write_raw.py
+
+# Owner's real data lives in a separate private repo (see
+# protocl/modules/private_data.py). Never commit it here.
+protocl/data/owner/
